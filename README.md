@@ -1,0 +1,34 @@
+# Resource Request System
+
+Clean rebuild of an ArcGIS EOC Resource Request System solution with Workflow Manager integration.
+
+For the isolated Teams prototype, see [TEAMS_TEST_GUIDE.md](TEAMS_TEST_GUIDE.md).
+The inherited deployment scripts can target the original ArcGIS resources and
+must not be run as part of the Teams test.
+
+## Status
+
+Initial repository scaffold only. ArcGIS items have not been provisioned.
+
+## Components
+
+- Operations Map and resource-request intake
+- Resource approval and lifecycle queue
+- Hosted Resources, Facilities, and ResourceRequests data
+- ArcGIS Workflow Manager request lifecycle
+- Transactional request/job linkage and reconciliation
+- NERIS public apparatus discovery from an incident origin, with configurable distance rings and portal-helper driving-time ranking
+
+## Start
+
+1. Copy `app-config.example.json` to `app-config.json` after provisioning new ArcGIS items.
+2. Follow `docs/REBUILD_PROMPT.md` for the complete build specification.
+3. Run `npm test` before deployment.
+
+## Local development
+
+Serve the repository through a local HTTP server. Do not open HTML files directly from disk because ArcGIS OAuth redirect handling requires an HTTP origin.
+
+## Security
+
+Never commit tokens, client secrets, generated credentials, or `app-config.json` containing environment-specific private settings.

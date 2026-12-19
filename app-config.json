@@ -1,0 +1,44 @@
+{
+  "portalUrl": "https://publicsafety.maps.arcgis.com",
+  "oauthClientId": "G9tYrHjSXKQSzQLi",
+  "featureServiceItemId": "6cca40eeed1d4fb39c0885f4ffd223f3",
+  "featureServiceUrl": "https://services6.arcgis.com/SdBwj74JF24xKhpX/arcgis/rest/services/Resource_Asset_Management_20261028/FeatureServer",
+  "webmapId": "1b712fcd28314b6b9f54fa17f98f78ae",
+  "workflow": {
+    "orgId": "SdBwj74JF24xKhpX",
+    "itemId": "404315b1c9cc460681310d32f4c348ec",
+    "baseUrl": "https://workflow.arcgis.com/SdBwj74JF24xKhpX/404315b1c9cc460681310d32f4c348ec",
+    "diagramId": "_HVUDRRqT0GERuSmdr5ZeQ",
+    "diagramVersion": 2,
+    "jobTemplateId": "imdsj3sRTPulw67fPU37Qg",
+    "approvalStepId": "rr-approve"
+  },
+  "labels": { "inventoryHeading": "Resource Inventory", "filtersHeading": "Filters", "signOutButton": "Sign out" },
+  "statusColors": { "Available": "#36B37E", "Committed": "#3498DB", "En Route": "#F2C94C", "Out of Service": "#D9364F", "Demobilized": "#95A5A6" },
+  "layerVisibility": { "resources": true, "facilities": true },
+  "mapNavigation": { "resourceSelectionScale": 24000 },
+  "neris": {
+    "enabled": true,
+    "itemId": "0ac459746be44023a1b33ba00bb5f628",
+    "departmentLayerId": 0,
+    "serviceUrl": "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer",
+    "stationLayerId": 1,
+    "unitTableId": 3,
+    "ringsMiles": [10, 25, 50, 100, 200],
+    "maxRouteStations": 12
+  },
+  "groups": {
+    "requestors": "0c9906b223af4b3bba0dfbcf86446f99",
+    "logistics": "842a9a4bd307420895dca3380d4acaff",
+    "approvers": "bf9746803e79472492b3bdd0c57112fd",
+    "operations": "c0d401bf11b74800a7ecace0607caff7",
+    "administrators": "4a179e4c7a664fdc8c7d0696b1999788"
+  },
+  "layers": { "resources": 0, "facilities": 1, "requests": 2, "movements": 3 },
+  "branding": {
+    "appName": "Resource Request System",
+    "subtitle": "FEMA NIMS Common Operating Picture - Powered by ArcGIS Workflow Manager",
+    "logoUrl": "",
+    "colors": { "navy": "#003B5C", "background": "#071824", "panel": "#0C2231", "panelAlt": "#123247", "accent": "#F2A900", "text": "#F4F7F9", "muted": "#AFC3CF", "border": "#28495B" }
+  }
+}

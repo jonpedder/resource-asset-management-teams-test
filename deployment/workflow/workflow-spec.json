@@ -1,0 +1,80 @@
+{
+  "$comment": "Resource & Asset Management clean deployment. Names are idempotency keys; Workflow Manager is authoritative.",
+  "workflowItem": {"title":"Resource & Asset Management Workflow 20261028","description":"EOC resource request, approval, mobilization, deployment, demobilization, return, and close workflow."},
+  "category": "Emergency Management",
+  "intake": {"type":"feature-service-webhook"},
+  "groups": {
+    "requestors":{"title":"EOC — Requestors 20261028","description":"Submit and view resource requests.","roles":["Manage Jobs - Basic"]},
+    "logistics":{"title":"EOC — Logistics Section 20261028","description":"Review, source, dispatch, and restock resources.","roles":["Manage Jobs - Basic","Manage Jobs - Advanced"]},
+    "approvers":{"title":"EOC — Approving Authority 20261028","description":"Approve or deny resource requests.","roles":["Manage Jobs - Basic"]},
+    "operations":{"title":"EOC — Operations Section 20261028","description":"Operate, demobilize, and return resources.","roles":["Manage Jobs - Basic"]},
+    "administrators":{"title":"EOC — Workflow Administrators 20261028","description":"Administer the resource-request workflow.","roles":["Manage Jobs - Basic","Manage Jobs - Advanced"]}
+  },
+  "lookups":{"priority":[{"lookupName":"Low","value":0},{"lookupName":"Medium","value":1},{"lookupName":"High","value":2},{"lookupName":"Critical","value":3}]},
+  "extendedPropertyTables":[{
+    "tableName":"resource_request","tableAlias":"Resource Request","relationshipType":"OneToOne",
+    "featureService":{"itemId":"6cca40eeed1d4fb39c0885f4ffd223f3","layerId":"2","featureServiceUniqueId":"globalid"},
+    "fields":[
+      {"propertyName":"globalid","propertyAlias":"Request GlobalID","dataType":"String","fieldLength":38,"visible":true,"editable":false},
+      {"propertyName":"request_title","propertyAlias":"Request Title","dataType":"String","fieldLength":200,"visible":true,"editable":false},
+      {"propertyName":"requested_category","propertyAlias":"Requested Category","dataType":"String","fieldLength":100,"visible":true,"editable":false},
+      {"propertyName":"requested_kind","propertyAlias":"Requested Kind","dataType":"String","fieldLength":100,"visible":true,"editable":false},
+      {"propertyName":"requested_type","propertyAlias":"Requested Type","dataType":"String","fieldLength":50,"visible":true,"editable":false},
+      {"propertyName":"quantity_requested","propertyAlias":"Quantity Requested","dataType":"Integer","visible":true,"editable":true},
+      {"propertyName":"priority","propertyAlias":"Priority","dataType":"String","fieldLength":30,"visible":true,"editable":true},
+      {"propertyName":"incident_name","propertyAlias":"Incident Name","dataType":"String","fieldLength":150,"visible":true,"editable":true},
+      {"propertyName":"request_status","propertyAlias":"Request Status","dataType":"String","fieldLength":30,"visible":true,"editable":false},
+      {"propertyName":"denial_reason","propertyAlias":"Denial Reason","dataType":"String","fieldLength":4000,"visible":true,"editable":true},
+      {"propertyName":"resource_source","propertyAlias":"Resource Source","dataType":"String","fieldLength":20,"visible":true,"editable":false},
+      {"propertyName":"neris_station_id","propertyAlias":"NERIS Station ID","dataType":"String","fieldLength":100,"visible":true,"editable":false},
+      {"propertyName":"neris_unit_id","propertyAlias":"NERIS Unit ID","dataType":"String","fieldLength":100,"visible":true,"editable":false},
+      {"propertyName":"neris_station_name","propertyAlias":"NERIS Station Name","dataType":"String","fieldLength":200,"visible":true,"editable":false},
+      {"propertyName":"neris_department_name","propertyAlias":"NERIS Department Name","dataType":"String","fieldLength":200,"visible":true,"editable":false},
+      {"propertyName":"neris_station_address","propertyAlias":"NERIS Station Address","dataType":"String","fieldLength":300,"visible":true,"editable":false},
+      {"propertyName":"neris_unit_type","propertyAlias":"NERIS Unit Type","dataType":"String","fieldLength":100,"visible":true,"editable":false},
+      {"propertyName":"neris_cad_designation","propertyAlias":"NERIS CAD Designation","dataType":"String","fieldLength":150,"visible":true,"editable":false},
+      {"propertyName":"neris_station_longitude","propertyAlias":"NERIS Station Longitude","dataType":"Double","visible":false,"editable":false},
+      {"propertyName":"neris_station_latitude","propertyAlias":"NERIS Station Latitude","dataType":"Double","visible":false,"editable":false},
+      {"propertyName":"incident_address","propertyAlias":"Incident Address","dataType":"String","fieldLength":300,"visible":true,"editable":false},
+      {"propertyName":"incident_longitude","propertyAlias":"Incident Longitude","dataType":"Double","visible":false,"editable":false},
+      {"propertyName":"incident_latitude","propertyAlias":"Incident Latitude","dataType":"Double","visible":false,"editable":false},
+      {"propertyName":"discovery_ring_miles","propertyAlias":"Discovery Ring Miles","dataType":"Double","visible":true,"editable":false},
+      {"propertyName":"straight_line_miles","propertyAlias":"Straight-line Miles","dataType":"Double","visible":true,"editable":false},
+      {"propertyName":"drive_distance_miles","propertyAlias":"Driving Distance Miles","dataType":"Double","visible":true,"editable":false},
+      {"propertyName":"drive_time_minutes","propertyAlias":"Driving Time Minutes","dataType":"Double","visible":true,"editable":false},
+      {"propertyName":"availability_status","propertyAlias":"Availability Status","dataType":"String","fieldLength":300,"visible":true,"editable":false}
+    ]
+  }],
+  "shareItems":["6cca40eeed1d4fb39c0885f4ffd223f3","1b712fcd28314b6b9f54fa17f98f78ae"],
+  "diagram": {
+    "name":"EOC Resource Request / Approval v2 20261028","description":"Validated resource request lifecycle with Workflow Manager as authority.","initialStep":"rr-submitted",
+    "steps":[
+      {"key":"rr-submitted","name":"Request Submitted","kind":"startEnd","at":{"x":0,"y":0},"prompt":"A resource request has been submitted. Acknowledge and route it to Logistics."},
+      {"key":"rr-review","name":"Logistics Review","kind":"manual","at":{"x":200,"y":0},"group":"logistics","userRun":true,"prompt":"Validate NIMS typing, quantity, priority, incident, and inventory availability."},
+      {"key":"rr-approve","name":"Approve Request?","kind":"question","at":{"x":400,"y":0},"group":"approvers","question":"Approve this resource request? A decision note is required in the application.","responses":[{"key":"Approved","displayName":"Approved","value":1},{"key":"Denied","displayName":"Denied","value":0}]},
+      {"key":"rr-source","name":"Source / Commit Resource","kind":"manual","at":{"x":600,"y":-150},"group":"logistics","userRun":true,"prompt":"Select and commit the resource; record sourcing details."},
+      {"key":"rr-email-ready","name":"Notify Ready to Deploy","kind":"email","at":{"x":800,"y":-150},"email":{"toGroup":"requestors","subject":"'Resource ready to deploy: ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle')","body":"'<p>Your requested resource is ready to deploy.</p><p><b>Request:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle') + '<br><b>Requested asset:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestedCategory') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedKind') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedType') + '<br><b>Quantity:</b> ' + JobExtendedProperty($Job, 'resource_request', 'QuantityRequested') + '<br><b>Priority:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Priority') + '<br><b>Incident:</b> ' + JobExtendedProperty($Job, 'resource_request', 'IncidentName') + '<br><b>Needed by:</b> ' + Text(Date(JobExtendedProperty($Job, 'resource_request', 'DateNeeded')), 'M/D/Y') + '<br><b>Status:</b> Ready to Deploy<br><b>Workflow job:</b> ' + $Job + '<br><b>Notes / justification:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Notes') + '</p>'"}},
+      {"key":"rr-dispatch","name":"Mobilize / Dispatch","kind":"manual","at":{"x":1000,"y":-150},"group":"logistics","userRun":true,"prompt":"Mobilize and dispatch the resource."},
+      {"key":"rr-deploy","name":"Deploy / In Use","kind":"manual","at":{"x":1200,"y":-150},"group":"operations","userRun":true,"prompt":"Confirm arrival, record the deployment site and address, and move the resource geometry to the confirmed deployment point."},
+      {"key":"rr-ready-return","name":"Ready to Return?","kind":"question","at":{"x":1400,"y":-150},"group":"operations","question":"Is the resource ready to demobilize?","responses":[{"key":"Ready","value":1},{"key":"RemainDeployed","displayName":"Remain Deployed","value":0}]},
+      {"key":"rr-demobilize","name":"Demobilize","kind":"manual","at":{"x":1600,"y":-150},"group":"operations","userRun":true,"prompt":"Demobilize the resource and coordinate return."},
+      {"key":"rr-restock","name":"Return & Restock","kind":"manual","at":{"x":1800,"y":-150},"group":"logistics","userRun":true,"prompt":"Confirm the return location and address, move the resource geometry to staging, inspect it, and make it available after restocking."},
+      {"key":"rr-email-returned","name":"Notify Resource Returned","kind":"email","at":{"x":2000,"y":-150},"email":{"toGroup":"requestors","subject":"'Resource returned: ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle')","body":"'<p>Your requested resource has been returned and restocked.</p><p><b>Request:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle') + '<br><b>Requested asset:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestedCategory') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedKind') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedType') + '<br><b>Quantity:</b> ' + JobExtendedProperty($Job, 'resource_request', 'QuantityRequested') + '<br><b>Priority:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Priority') + '<br><b>Incident:</b> ' + JobExtendedProperty($Job, 'resource_request', 'IncidentName') + '<br><b>Needed by:</b> ' + Text(Date(JobExtendedProperty($Job, 'resource_request', 'DateNeeded')), 'M/D/Y') + '<br><b>Status:</b> Returned<br><b>Workflow job:</b> ' + $Job + '<br><b>Notes / justification:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Notes') + '</p>'"}},
+      {"key":"rr-denied","name":"Record Denial","kind":"manual","at":{"x":600,"y":150},"group":"approvers","userRun":true,"prompt":"Record the denial reason and notify the requestor."},
+      {"key":"rr-email-denied","name":"Notify Request Denied","kind":"email","at":{"x":800,"y":150},"email":{"toGroup":"requestors","subject":"'Resource request denied: ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle')","body":"'<p>Your resource request was denied.</p><p><b>Request:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestTitle') + '<br><b>Requested asset:</b> ' + JobExtendedProperty($Job, 'resource_request', 'RequestedCategory') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedKind') + ' / ' + JobExtendedProperty($Job, 'resource_request', 'RequestedType') + '<br><b>Quantity:</b> ' + JobExtendedProperty($Job, 'resource_request', 'QuantityRequested') + '<br><b>Priority:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Priority') + '<br><b>Incident:</b> ' + JobExtendedProperty($Job, 'resource_request', 'IncidentName') + '<br><b>Needed by:</b> ' + Text(Date(JobExtendedProperty($Job, 'resource_request', 'DateNeeded')), 'M/D/Y') + '<br><b>Status:</b> Denied<br><b>Workflow job:</b> ' + $Job + '<br><b>Notes / justification:</b> ' + JobExtendedProperty($Job, 'resource_request', 'Notes') + '<br><b>Denial reason:</b> ' + JobExtendedProperty($Job, 'resource_request', 'DenialReason') + '</p>'"}},
+      {"key":"rr-resubmit","name":"Resubmit Request?","kind":"question","at":{"x":1000,"y":150},"group":"requestors","question":"Revise and resubmit this request?","responses":[{"key":"Resubmit","value":1},{"key":"Close","value":0}]},
+      {"key":"rr-closed","name":"Request Closed","kind":"startEnd","at":{"x":2200,"y":0},"prompt":"Acknowledge final closeout. The request and job are complete."}
+    ],
+    "paths":[
+      {"from":"rr-submitted","to":"rr-review"},{"from":"rr-review","to":"rr-approve"},
+      {"from":"rr-approve","to":"rr-source","answer":1},{"from":"rr-approve","to":"rr-denied","answer":0},
+      {"from":"rr-source","to":"rr-email-ready"},{"from":"rr-email-ready","to":"rr-dispatch"},{"from":"rr-dispatch","to":"rr-deploy"},{"from":"rr-deploy","to":"rr-ready-return"},
+      {"from":"rr-ready-return","to":"rr-demobilize","answer":1},{"from":"rr-ready-return","to":"rr-deploy","answer":0,"ports":["TOP","BOTTOM"]},
+      {"from":"rr-demobilize","to":"rr-restock"},{"from":"rr-restock","to":"rr-email-returned"},{"from":"rr-email-returned","to":"rr-closed"},
+      {"from":"rr-denied","to":"rr-email-denied"},{"from":"rr-email-denied","to":"rr-resubmit"},{"from":"rr-resubmit","to":"rr-review","answer":1,"ports":["TOP","BOTTOM"]},{"from":"rr-resubmit","to":"rr-closed","answer":0}
+    ]
+  },
+  "jobTemplates":[{
+    "name":"Resource Request","diagram":"EOC Resource Request / Approval v2 20261028","description":"EOC resource request lifecycle.","category":"Emergency Management","defaultPriority":"High","defaultJobName":"RR_[index]","defaultJobDuration":14,"defaultAssignment":{"group":"logistics"},"extendedPropertyTables":["resource_request"],"shareWith":["requestors","logistics","approvers","operations","administrators"]
+  }]
+}

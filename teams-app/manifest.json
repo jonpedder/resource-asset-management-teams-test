@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.25",
+  "version": "1.0.0",
+  "id": "c7e229c4-1dfd-44ad-8816-a2de5fe1b329",
+  "developer": {
+    "name": "Jon Pedder",
+    "websiteUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/",
+    "privacyUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/teams-test-privacy.html",
+    "termsOfUseUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/teams-test-terms.html"
+  },
+  "name": {
+    "short": "Resource Request Test",
+    "full": "Resource Request System Teams Test"
+  },
+  "description": {
+    "short": "Teams integration test for Resource Request System.",
+    "full": "An isolated Teams integration test for the Resource Request System using configured ArcGIS demo services. Authorized users can view and modify demo requests."
+  },
+  "icons": { "outline": "outline.png", "color": "color.png" },
+  "accentColor": "#003B5C",
+  "staticTabs": [
+    {
+      "entityId": "resource-request-teams-test",
+      "name": "Resource Request Test",
+      "contentUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/teams-host.html",
+      "websiteUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/index.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://jonpedder.github.io/resource-asset-management-teams-test/teams-config.html",
+      "canUpdateConfiguration": false,
+      "scopes": ["team"]
+    }
+  ],
+  "validDomains": ["jonpedder.github.io", "publicsafety.maps.arcgis.com"],
+  "supportsChannelFeatures": "tier1"
+}

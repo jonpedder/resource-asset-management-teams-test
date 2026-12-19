@@ -1,0 +1,37 @@
+{
+  "portalUrl": "https://YOUR_ORG.maps.arcgis.com",
+  "oauthClientId": "NEW_OAUTH_CLIENT_ID",
+  "featureServiceUrl": "NEW_FEATURE_SERVICE_URL",
+  "webmapId": "NEW_WEBMAP_ITEM_ID",
+  "workflow": {
+    "orgId": "NEW_ORG_ID",
+    "itemId": "NEW_WORKFLOW_ITEM_ID",
+    "diagramId": "NEW_DIAGRAM_ID",
+    "jobTemplateId": "NEW_JOB_TEMPLATE_ID",
+    "approvalStepId": "NEW_APPROVAL_STEP_ID"
+  },
+  "layers": {
+    "resources": 0,
+    "facilities": 1,
+    "requests": 2,
+    "movements": 3
+  },
+  "mapNavigation": {
+    "resourceSelectionScale": 24000
+  },
+  "neris": {
+    "enabled": true,
+    "itemId": "0ac459746be44023a1b33ba00bb5f628",
+    "departmentLayerId": 0,
+    "serviceUrl": "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer",
+    "stationLayerId": 1,
+    "unitTableId": 3,
+    "ringsMiles": [10, 25, 50, 100, 200],
+    "maxRouteStations": 12
+  },
+  "branding": {
+    "appName": "Resource Request System",
+    "subtitle": "FEMA NIMS Common Operating Picture - Powered by ArcGIS Workflow Manager",
+    "logoUrl": ""
+  }
+}

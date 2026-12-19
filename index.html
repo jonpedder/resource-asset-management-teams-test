@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071824">
+  <title>Operations Map | Resource Request System</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/dark/main.css">
+  <link rel="stylesheet" href="./styles/app.css?v=20261214-8">
+  <script src="https://js.arcgis.com/4.33/"></script>
+  <link rel="stylesheet" href="styles/auth-gate.css">
+</head>
+<body>
+  <section id="authGate" class="auth-gate" aria-labelledby="authGateTitle">
+    <div class="auth-gate-card">
+      <h1 id="authGateTitle">Sign in to continue</h1>
+      <p>Sign in with ArcGIS to open the Resource Request System.</p>
+      <button id="authGateButton" type="button" disabled>Sign in</button>
+      <p id="authGateError" class="auth-gate-error" role="alert"></p>
+    </div>
+  </section>
+  <div id="appContent" inert>
+
+  <a class="skip-link" href="#main">Skip to operations workspace</a>
+  <header class="app-header">
+    <a class="brand" href="./index.html" aria-label="Resource Request System home">
+      <img class="brand-logo" data-brand-logo hidden alt="Agency logo">
+      <span class="brand-mark" aria-hidden="true">EOC</span>
+      <span class="brand-copy"><strong data-brand-name>Resource Request System</strong><span data-brand-subtitle>FEMA NIMS Common Operating Picture - Powered by ArcGIS Workflow Manager</span></span>
+    </a>
+    <nav class="app-nav header-actions" aria-label="Primary navigation">
+      <div class="header-report-group" aria-label="Reports"><label for="reportType">Reports</label><select id="reportType" disabled><option value="" selected>Select a report</option><option value="report">Resource Report</option><option value="summary">Resource Summary</option><option value="location">Resource Summary by Location</option><option value="facility">Facility Report</option><option value="requests">Request Queue Report</option><option value="neris-apparatus" disabled>NERIS Apparatus Report</option></select><button class="header-action header-action-small" id="exportReportButton" type="button" disabled>PDF</button></div>
+      <a class="header-action" href="./index.html" aria-current="page">Operations Map</a>
+      <a class="header-action" href="./approval.html?v=20261028-2" target="_self" id="requestApprovalLink">Request Approval <span class="count-badge" id="requestApprovalCount">0</span></a>
+    </nav>
+    <div class="session-area">
+      <div class="user-chip"><span class="user-dot" id="sessionDot"></span><span id="sessionUser">Not signed in</span></div>
+      <button class="header-action" id="sessionButton" type="button">Sign in</button>
+      <a class="header-action header-icon" href="./settings.html" title="Settings and Help" aria-label="Settings and Help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58-1.92-3.32-2.39.96a7.1 7.1 0 0 0-1.62-.94L14.87 3h-3.84l-.36 3.18c-.58.24-1.12.55-1.62.94l-2.39-.96-1.92 3.32 2.03 1.58c-.05.31-.07.64-.07.94s.02.63.07.94l-2.03 1.58 1.92 3.32 2.39-.96c.5.39 1.04.7 1.62.94l.36 3.18h3.84l.36-3.18c.58-.24 1.12-.55 1.62-.94l2.39.96 1.92-3.32-2.02-1.58ZM12.95 15.5A3.5 3.5 0 1 1 12.95 8a3.5 3.5 0 0 1 0 7.5Z"/></svg></a>
+    </div>
+  </header>
+  <div class="command-strip" role="status">
+    <span class="operational-tag" id="systemStatus">Initializing</span>
+    <span><strong id="resourceTotal">0</strong> resources</span>
+    <span><strong id="availableTotal">0</strong> available</span>
+    <span class="hide-mobile"><strong id="facilityTotal">0</strong> facilities</span>
+    <span class="hide-mobile" title="Total records in the full NERIS Department layer"><strong id="nerisDepartmentTotal">—</strong> NERIS departments</span>
+    <span class="hide-mobile" title="Total records in the full NERIS Station layer"><strong id="nerisStationTotal">—</strong> NERIS stations</span>
+    <span class="spacer"></span>
+    <span id="lastUpdated">Awaiting configuration</span>
+  </div>
+
+  <main id="main" class="workspace">
+    <aside class="panel inventory-panel" aria-labelledby="inventoryTitle">
+      <div class="inventory-tabs" role="tablist" aria-label="Inventory type">
+        <button class="inventory-tab active" id="resourcesTab" type="button" role="tab" aria-selected="true" aria-controls="resourcesInventory">Resources <span class="count-badge" id="visibleCount">0</span></button>
+        <button class="inventory-tab" id="nerisTab" type="button" role="tab" aria-selected="false" aria-controls="nerisInventory">NERIS <span class="count-badge" id="nerisCandidateCount">0</span></button>
+        <button class="inventory-tab" id="facilitiesTab" type="button" role="tab" aria-selected="false" aria-controls="facilitiesInventory">Facilities <span class="count-badge" id="visibleFacilityCount">0</span></button>
+      </div>
+      <h1 id="inventoryTitle" class="sr-only"><span id="resourceInventoryHeading">Resource Inventory</span></h1>
+      <section id="resourcesInventory" class="inventory-view" role="tabpanel" aria-labelledby="resourcesTab">
+        <div class="panel-section">
+          <div class="search-wrap"><label class="sr-only" for="resourceSearch">Search resources</label><input id="resourceSearch" type="search" placeholder="Search resource, agency, or site" autocomplete="off"></div>
+          <details class="inventory-filters">
+            <summary>Filters</summary>
+            <div class="inventory-filter-body">
+              <details class="filter-group" open><summary>Status</summary><div class="check-grid" id="statusFilters"></div></details>
+              <details class="filter-group"><summary>NIMS category</summary><div class="check-grid" id="categoryFilters"></div></details>
+              <details class="filter-group"><summary>Kind and type</summary><div class="check-grid" id="typingFilters"></div></details>
+              <button class="btn btn-quiet" id="clearFilters" type="button">Clear filters</button>
+            </div>
+          </details>
+        </div>
+        <div class="panel-scroll"><ul class="resource-list" id="resourceList" aria-live="polite"></ul></div>
+      </section>
+      <section id="facilitiesInventory" class="inventory-view" role="tabpanel" aria-labelledby="facilitiesTab" hidden>
+        <div class="panel-section"><div class="search-wrap"><label class="sr-only" for="facilitySearch">Search facilities</label><input id="facilitySearch" type="search" placeholder="Search facility, type, or location" autocomplete="off"></div><label class="facility-filter-label" for="facilityStatus">Facility status</label><select id="facilityStatus" class="facility-filter"><option value="">All facility statuses</option></select></div>
+        <div class="panel-scroll"><ul class="resource-list" id="facilityList" aria-live="polite"></ul></div>
+      </section>
+      <section id="nerisInventory" class="inventory-view" role="tabpanel" aria-labelledby="nerisTab" hidden>
+        <div class="panel-section neris-controls">
+          <label for="nerisOrigin">Incident address or ZIP</label>
+          <input id="nerisOrigin" type="search" placeholder="Address or ZIP" autocomplete="postal-code">
+          <div class="neris-actions"><button class="btn btn-quiet" id="nerisLocate" type="button">Locate address</button><button class="btn btn-quiet" id="nerisMyLocation" type="button">My Location</button></div>
+          <details class="inventory-filters neris-filters" open>
+            <summary>Filters</summary>
+            <div class="inventory-filter-body neris-filter-body">
+              <label class="sr-only" for="nerisApparatusSearch">Search apparatus types</label>
+              <input id="nerisApparatusSearch" type="search" placeholder="Search apparatus types" autocomplete="off" aria-describedby="nerisApparatusCounts">
+              <label for="nerisApparatusType">Apparatus types</label>
+              <select id="nerisApparatusType" multiple size="6" required aria-describedby="nerisApparatusTypeHelp nerisApparatusCounts"></select>
+              <span class="field-help" id="nerisApparatusTypeHelp">Select one or more types. Use Ctrl/Cmd to choose individual types or Shift to choose a range.</span>
+              <span class="neris-filter-count" id="nerisApparatusCounts" aria-live="polite">0 selected · 0 matching</span>
+              <fieldset class="neris-rings"><legend>Discovery rings (miles)</legend><div id="nerisRingChoices" class="check-grid"></div></fieldset>
+            </div>
+          </details>
+          <button class="btn btn-primary" id="nerisDiscover" type="button">Discover apparatus</button>
+          <p class="field-help" id="nerisStatus">Set the incident origin, choose an apparatus type, and search NERIS public data.</p>
+        </div>
+        <div class="panel-scroll"><ul class="resource-list" id="nerisCandidateList" aria-live="polite"></ul></div>
+      </section>
+    </aside>
+
+    <section class="map-shell" aria-label="Operational resource and facility map">
+      <div id="mapView"></div>
+      <div class="map-overlay"><span class="map-chip"><strong>Resources</strong> by operational status</span><span class="map-chip"><strong>Facilities</strong> by type</span></div>
+      <div class="map-message" id="mapMessage"><h2>Operations Map</h2><p>Loading deployment configuration and ArcGIS content…</p></div>
+    </section>
+
+    <aside class="panel detail-panel request-pane" aria-labelledby="detailTitle">
+      <div class="panel-header request-pane-header"><div><h2 id="detailTitle">Request Selected Asset</h2><p>Create an ICS 213RR request from the selected inventory item</p></div><button class="request-pane-close" id="closeRequestPane" type="button" aria-label="Close request form" title="Close request form">×</button></div>
+      <div class="panel-scroll" id="resourceDetail">
+        <div class="empty-state" id="requestEmptyState"><div class="empty-icon" aria-hidden="true">⌖</div><strong>Select a resource</strong><p>Choose an inventory item or map feature to open a prefilled ICS 213RR request in this pane.</p></div>
+        <form id="requestForm" class="pane-request-form" novalidate hidden>
+          <div id="assetRequestSummary" class="asset-request-summary" aria-live="polite"></div>
+          <div class="pane-request-fields">
+            <div><label class="required" for="requestTitle">Request Title</label><input id="requestTitle" name="RequestTitle" type="text" maxlength="200" required></div>
+            <div><label class="required" for="incidentName">Incident Name</label><input id="incidentName" name="IncidentName" type="text" maxlength="150" required></div>
+            <div><label class="required" for="requestor">Requestor</label><input id="requestor" name="Requestor" type="text" maxlength="150" required></div>
+            <div><label class="required" for="priority">Priority</label><select id="priority" name="Priority" required><option value="Routine">Routine</option><option value="Urgent">Urgent</option><option value="Immediate">Immediate</option></select></div>
+            <div><label class="required" for="requestedCategory">Requested Category</label><input id="requestedCategory" name="RequestedCategory" type="text" maxlength="100" required></div>
+            <div><label class="required" for="requestedKind">Requested Kind</label><input id="requestedKind" name="RequestedKind" type="text" maxlength="100" required></div>
+            <div><label class="required" for="requestedType">Requested Type</label><input id="requestedType" name="RequestedType" type="text" maxlength="50" required></div>
+            <div><label class="required" for="quantityRequested">Quantity Requested</label><input id="quantityRequested" name="QuantityRequested" type="number" min="1" step="1" required></div>
+            <div><label class="required" for="dateNeeded">Date Needed</label><input id="dateNeeded" name="DateNeeded" type="date" required></div>
+            <div><label for="requestStatusDisplay">Status</label><input id="requestStatusDisplay" type="text" value="Submitted" readonly></div>
+            <div><label for="resourceLocation">Current Resource Location</label><input id="resourceLocation" type="text" readonly aria-describedby="resourceLocationHelp"><span class="field-help" id="resourceLocationHelp">Copied into the request notes on submission.</span></div>
+            <div><label for="requestNotes">Notes / Justification</label><textarea id="requestNotes" class="auto-grow" name="Notes" maxlength="4000" rows="5" placeholder="Explain the operational need, intended use, delivery location, and any constraints."></textarea></div>
+            <input id="resourceGlobalId" name="ResourceGlobalID" type="hidden">
+            <input id="resourceSource" name="ResourceSource" type="hidden" value="LOCAL">
+            <input id="nerisStationId" name="NERISStationId" type="hidden"><input id="nerisUnitId" name="NERISUnitId" type="hidden">
+            <input id="nerisStationName" name="NERISStationName" type="hidden"><input id="nerisStationAddress" name="NERISStationAddress" type="hidden"><input id="nerisDepartmentName" name="NERISDepartmentName" type="hidden">
+            <input id="nerisUnitType" name="NERISUnitType" type="hidden"><input id="nerisCADDesignation" name="NERISCADDesignation" type="hidden">
+            <input id="nerisStationLongitude" name="NERISStationLongitude" type="hidden"><input id="nerisStationLatitude" name="NERISStationLatitude" type="hidden">
+            <input id="incidentAddress" name="IncidentAddress" type="hidden"><input id="incidentLongitude" name="IncidentLongitude" type="hidden"><input id="incidentLatitude" name="IncidentLatitude" type="hidden">
+            <input id="discoveryRingMiles" name="DiscoveryRingMiles" type="hidden"><input id="straightLineMiles" name="StraightLineMiles" type="hidden"><input id="driveDistanceMiles" name="DriveDistanceMiles" type="hidden"><input id="driveTimeMinutes" name="DriveTimeMinutes" type="hidden"><input id="availabilityStatus" name="AvailabilityStatus" type="hidden">
+            <div id="requestError" class="form-error" role="alert" hidden></div>
+          </div>
+          <div class="request-form-footer"><button class="btn btn-quiet" id="cancelRequest" type="button">Cancel</button><button class="btn btn-primary" id="submitRequest" type="submit">Submit Asset Request</button></div>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="requestsDrawer" aria-labelledby="requestsTitle" aria-hidden="true">
+    <div class="drawer-header"><div><h2 id="requestsTitle">Resource Requests</h2><span class="field-help">Read model and workflow linkage status</span></div><button class="btn btn-icon btn-quiet" id="closeDrawer" type="button" aria-label="Close requests drawer">×</button></div>
+    <div class="drawer-content"><ul class="request-list" id="requestList"></ul></div>
+  </aside>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  </div>
+<script type="module" src="./src/app.js?v=20261214-8"></script>
+</body>
+</html>
